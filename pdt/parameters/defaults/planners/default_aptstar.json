@@ -1,0 +1,26 @@
+{
+    "planner": {
+        "defaultAPTstar": {
+                "type": "FDITstar",
+                "isAnytime": true,
+                "report": {
+                    "color": "pdtred",
+                    "name": "APT*"
+                },
+                "options": {
+                    "radiusFactor": 1.001,
+                    "repairFactor": 1.2,
+                    "batchSize": 199,
+                    "useAllKNearest": true,
+                    "useAdaptiveBatchSize": true,
+                    "useUCBCharge": false,
+                    "enablePruning": true,
+                    "trackApproximateSolutions": false,
+                    "repairReverseSearchTreeUponCollisionDetection": false,
+                    "collisionDetectionOnReverseSearch": true,
+                    "numInitialCollisionChecks": 1,
+                    "resetSuboptimalityFactorOnEveryApproximation": false
+                    }
+                }
+        }
+}

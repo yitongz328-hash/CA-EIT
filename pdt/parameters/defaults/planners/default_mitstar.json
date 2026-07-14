@@ -1,0 +1,24 @@
+{
+    "planner": {
+        "defaultMITstar": {
+            "type": "MITstar",
+            "isAnytime": true,
+            "report": {
+                "color": "pdtmauve",
+                "name": "MIT*-EIS"
+            },
+            "options": {
+                "radiusFactor": 1.001,
+                "repairFactor": 1.2,
+                "useKNearest": true,
+                "useAdaptiveBatchSize": true,
+                "enablePruning": true,
+                "trackApproximateSolutions": false,
+                "repairReverseSearchTreeUponCollisionDetection": false,
+                "collisionDetectionOnReverseSearch": true,
+                "numInitialCollisionChecks": 3,
+                "resetSuboptimalityFactorOnEveryApproximation": false
+            }
+        }
+    }
+}

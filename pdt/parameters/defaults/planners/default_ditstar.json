@@ -1,0 +1,26 @@
+{
+    "planner": {
+        "defaultDITstar": {
+            "type": "DITstar",
+            "isAnytime": true,
+            "report": {
+                "color": "pdtcoral",
+                "name": "DIT*"
+            },
+            "options": {
+                "numInterpolations": 0,
+                "radiusFactor": 1.01,
+                "repairFactor": 1.2,
+                "useONearest": true,
+                "useDensifyStateVector": false,
+                "useFinalPathOptimize": false,
+                "enablePruning": true,
+                "trackApproximateSolutions": false,
+                "repairReverseSearchTreeUponCollisionDetection": false,
+                "collisionDetectionOnReverseSearch": true,
+                "numInitialCollisionChecks": 1,
+                "resetSuboptimalityFactorOnEveryApproximation": false
+            }
+        }
+    }
+}

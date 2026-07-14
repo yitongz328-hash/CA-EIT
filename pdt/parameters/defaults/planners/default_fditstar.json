@@ -1,0 +1,26 @@
+{
+    "planner": {
+        "defaultFDITstar": {
+            "type": "FDITstar",
+            "isAnytime": true,
+            "report": {
+                "color": "pdtmauve",
+                "name": "FDIT*"
+            },
+            "options": {
+                "radiusFactor": 1.001,
+                "repairFactor": 1.2,
+                "useAllKNearest": true,
+                "batchSize": 100,
+                "useAdaptiveBatchSize": false,
+                "useUCBCharge": false,
+                "enablePruning": true,
+                "trackApproximateSolutions": false,
+                "repairReverseSearchTreeUponCollisionDetection": false,
+                "collisionDetectionOnReverseSearch": true,
+                "numInitialCollisionChecks": 1,
+                "resetSuboptimalityFactorOnEveryApproximation": false
+            }
+        }
+    }
+}

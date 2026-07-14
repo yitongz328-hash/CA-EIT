@@ -1,0 +1,23 @@
+{
+    "planner": {
+        "defaultGITstar": {
+            "type": "GITstar",
+            "isAnytime": true,
+            "report": {
+                "color": "pdtcoral",
+                "name": "GIT*"
+            },
+            "options": {
+                "radiusFactor": 1.001,
+                "repairFactor": 1.2,
+                "useKNearest": true,
+                "enablePruning": true,
+                "trackApproximateSolutions": false,
+                "repairReverseSearchTreeUponCollisionDetection": false,
+                "collisionDetectionOnReverseSearch": true,
+                "numInitialCollisionChecks": 1,
+                "resetSuboptimalityFactorOnEveryApproximation": false
+            }
+        }
+    }
+}

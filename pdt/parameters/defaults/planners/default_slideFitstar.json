@@ -1,0 +1,27 @@
+{
+    "planner": {
+        "defaultSFITstar": {
+            "type": "SFITstar",
+            "isAnytime": true,
+            "report": {
+                "color": "pdtblue",
+                "name": "SFIT*"
+            },
+            "options": {
+                "radiusFactor": 1.001,
+                "numInterpolations": 5,
+                "repairFactor": 1.2,
+                "useKNearest": true,
+                "useAdaptiveBatchSize": true,
+                "useDensifyStateVector": true,
+                "useFinalPathOptimize": true,
+                "enablePruning": true,
+                "trackApproximateSolutions": false,
+                "repairReverseSearchTreeUponCollisionDetection": false,
+                "collisionDetectionOnReverseSearch": true,
+                "numInitialCollisionChecks": 1,
+                "resetSuboptimalityFactorOnEveryApproximation": false
+            }
+        }
+    }
+}

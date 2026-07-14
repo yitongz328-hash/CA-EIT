@@ -1,0 +1,24 @@
+{
+    "planner": {
+        "defaultFITstar": {
+            "type": "FITstar",
+            "isAnytime": true,
+            "report": {
+                "color": "pdtcoral",
+                "name": "FIT*"
+            },
+            "options": {
+                "radiusFactor": 1.001,
+                "repairFactor": 1.2,
+                "useKNearest": true,
+                "useAdaptiveBatchSize": true,
+                "enablePruning": true,
+                "trackApproximateSolutions": false,
+                "repairReverseSearchTreeUponCollisionDetection": false,
+                "collisionDetectionOnReverseSearch": true,
+                "numInitialCollisionChecks": 1,
+                "resetSuboptimalityFactorOnEveryApproximation": false
+            }
+        }
+    }
+}

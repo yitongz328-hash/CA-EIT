@@ -1,0 +1,35 @@
+# Local Codex metadata
+.agents/
+.codex/
+.registered
+
+# Build trees and generated CMake files
+build/
+pdt/build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+
+# Compiled artifacts
+*.o
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors and OS metadata
+.idea/
+.vscode/
+*~
+*.swp
+.DS_Store

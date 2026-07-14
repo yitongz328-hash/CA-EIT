@@ -1,0 +1,432 @@
+{
+  "context": {
+    "defaultRandomRectangles16D": {
+      "boundarySideLengths": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "collisionCheckResolution": 5e-06,
+      "dimensions": 16,
+      "goal": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "goalType": "GoalState",
+      "maxSideLength": 2.5,
+      "maxTime": 4.0,
+      "minSideLength": 0.1,
+      "numObstacles": 35,
+      "objective": "defaultPathLength",
+      "start": [
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1,
+        -0.1
+      ],
+      "type": "RandomRectangles"
+    }
+  },
+  "experiment": {
+    "baseDirectory": "/home/liding/ws_moveit/src/ompl/pdt/build/benchmarks/",
+    "context": "defaultRandomRectangles16D",
+    "executable": "benchmark",
+    "experimentDirectory": "/home/liding/Documents/TIE24_MIT/RandoD",
+    "loadDefaultObjectiveConfig": false,
+    "loadDefaultPlannerConfig": false,
+    "loadDefaultReportConfig": true,
+    "logFrequency": 10000.0,
+    "name": "2024-05-25_15-14-54_defaultDividingWalls4D",
+    "numRuns": 100,
+    "planners": [
+      "defaultRRTConnect",
+      "defaultInformedRRTstar",
+      "defaultBITstar",
+      "defaultAITstar",
+      "defaultABITstar",
+      "defaultEITstar",
+      "defaultMITstar"
+    ],
+    "results": [
+      "/home/liding/Documents/TIE24_MIT/benchmark/RandomRectangles16D/raw/results_0.csv"
+    ],
+    "seed": 10939842634058111,
+    "version": {
+      "branch": "refs/heads/master",
+      "commit": "c23e1b073c9d25ae8774246efbb23cfcdf290e7b",
+      "status": "DIRTY"
+    }
+  },
+  "objective": {
+    "defaultPathLength": {
+      "solvedCost": 0.0,
+      "type": "PathLength"
+    }
+  },
+  "planner": {
+    "defaultABITstar": {
+      "isAnytime": true,
+      "options": {
+        "dropSamplesOnPrune": false,
+        "enablePruning": true,
+        "inflationParameter": 10.0,
+        "initialInflation": 1000000.0,
+        "pruningThreshold": 0.1,
+        "rewireFactor": 1.001,
+        "samplesPerBatch": 100,
+        "stopOnSolutionImprovement": false,
+        "truncationParameter": 5.0,
+        "useJustInTimeSampling": false,
+        "useKNearest": true
+      },
+      "report": {
+        "color": "pdtlightblue",
+        "name": "ABIT*"
+      },
+      "type": "ABITstar"
+    },
+    "defaultAITstar": {
+      "isAnytime": true,
+      "options": {
+        "batchSize": 200,
+        "enablePruning": true,
+        "rewireFactor": 1.001,
+        "trackApproximateSolutions": false,
+        "useKNearest": true
+      },
+      "report": {
+        "color": "pdtlightgreen",
+        "name": "AIT*"
+      },
+      "type": "AITstar"
+    },
+    "defaultBITstar": {
+      "isAnytime": true,
+      "options": {
+        "dropSamplesOnPrune": false,
+        "enablePruning": true,
+        "pruningThreshold": 0.1,
+        "rewireFactor": 1.001,
+        "samplesPerBatch": 200,
+        "stopOnSolutionImprovement": false,
+        "useJustInTimeSampling": false,
+        "useKNearest": true
+      },
+      "report": {
+        "color": "pdtblue",
+        "name": "BIT*"
+      },
+      "type": "BITstar"
+    },
+    "defaultEITstar": {
+      "isAnytime": true,
+      "options": {
+        "batchSize": 100,
+        "enablePruning": true,
+        "numInitialCollisionChecks": 1,
+        "radiusFactor": 1.001,
+        "trackApproximateSolutions": false,
+        "useKNearest": true
+      },
+      "report": {
+        "color": "pdtgreen",
+        "name": "EIT*"
+      },
+      "type": "EITstar"
+    },
+    "defaultInformedRRTstar": {
+      "isAnytime": true,
+      "options": {
+        "goalBias": 0.05,
+        "maxEdgeLength": {
+          "16d": 3.0
+        },
+        "numSamplingAttempts": 1,
+        "rewireFactor": 1.001,
+        "useKNearest": false
+      },
+      "report": {
+        "color": "pdtpurple",
+        "name": "Informed RRT*"
+      },
+      "type": "InformedRRTstar"
+    },
+    "defaultMITstar": {
+      "isAnytime": true,
+      "options": {
+        "enablePruning": true,
+        "numInitialCollisionChecks": 1,
+        "radiusFactor": 1.001,
+        "trackApproximateSolutions": false,
+        "useAdaptiveBatchSize": false,
+        "useKNearest": true
+      },
+      "report": {
+        "color": "pdtyellow",
+        "name": "MIT*"
+      },
+      "type": "MITstar"
+    },
+    "defaultRRTConnect": {
+      "isAnytime": false,
+      "options": {
+        "addIntermediateStates": false,
+        "maxEdgeLength": {
+          "16d": 3.0
+        }
+      },
+      "report": {
+        "color": "pdtblack",
+        "name": "RRT-Connect"
+      },
+      "type": "RRTConnect"
+    }
+  },
+  "report": {
+    "automaticCompilation": true,
+    "colors": {
+      "pdtblack": [
+        0,
+        0,
+        0
+      ],
+      "pdtblue": [
+        11,
+        93,
+        174
+      ],
+      "pdtcoral": [
+        224,
+        123,
+        84
+      ],
+      "pdtdarkblue": [
+        6,
+        26,
+        64
+      ],
+      "pdtdarkgreen": [
+        49,
+        92,
+        43
+      ],
+      "pdtdarkpurple": [
+        50,
+        14,
+        59
+      ],
+      "pdtdarkred": [
+        61,
+        19,
+        8
+      ],
+      "pdtgray": [
+        120,
+        120,
+        120
+      ],
+      "pdtgreen": [
+        100,
+        161,
+        27
+      ],
+      "pdtlightblue": [
+        59,
+        175,
+        236
+      ],
+      "pdtlightgreen": [
+        149,
+        198,
+        35
+      ],
+      "pdtlightpurple": [
+        197,
+        137,
+        232
+      ],
+      "pdtlightred": [
+        206,
+        62,
+        21
+      ],
+      "pdtmauve": [
+        175,
+        155,
+        201
+      ],
+      "pdtpurple": [
+        106,
+        20,
+        125
+      ],
+      "pdtred": [
+        145,
+        0,
+        33
+      ],
+      "pdtwhite": [
+        255,
+        255,
+        255
+      ],
+      "pdtyellow": [
+        232,
+        163,
+        26
+      ]
+    },
+    "costPercentileEvolutionPlots": {
+      "axisHeight": "0.3\\textwidth",
+      "axisWidth": "\\textwidth",
+      "xlog": true,
+      "xmajorgrids": true,
+      "xminorgrids": true,
+      "ymajorgrids": true,
+      "yminorgrids": false
+    },
+    "initialSolutionPlots": {
+      "axisHeight": "0.3\\textwidth",
+      "axisWidth": "\\textwidth",
+      "xlog": true,
+      "xmajorgrids": true,
+      "xminorgrids": true,
+      "ymajorgrids": true,
+      "yminorgrids": false
+    },
+    "initialSolutionScatterPlots": {
+      "axisHeight": "0.3\\textwidth",
+      "axisWidth": "\\textwidth",
+      "markSize": 2.0,
+      "xlog": true,
+      "xmajorgrids": true,
+      "xminorgrids": true,
+      "ymajorgrids": true,
+      "yminorgrids": false
+    },
+    "medianCostPlots": {
+      "axisHeight": "0.25\\textwidth",
+      "axisWidth": "0.6\\textwidth",
+      "confidence": 0.99,
+      "confidenceIntervalDrawOpacity": 0.10000000149011612,
+      "confidenceIntervalFillOpacity": 0.20000000298023224,
+      "confidenceIntervalLineWidth": 0.5,
+      "lineWidth": 1.5,
+      "plotConfidenceIntervalInAllPlots": true,
+      "xlog": true,
+      "xmajorgrids": true,
+      "xminorgrids": true,
+      "ymajorgrids": true,
+      "yminorgrids": false
+    },
+    "medianInitialSolutionPlots": {
+      "axisHeight": "0.3\\textwidth",
+      "axisWidth": "\\textwidth",
+      "confidence": 0.99,
+      "lineWidth": 0.5,
+      "markSize": 0.5,
+      "xlog": true,
+      "xmajorgrids": true,
+      "xminorgrids": true,
+      "ymajorgrids": true,
+      "yminorgrids": false
+    },
+    "successPlots": {
+      "axisHeight": "0.3\\textwidth",
+      "axisWidth": "0.6\\textwidth",
+      "confidence": 0.99,
+      "confidenceIntervalDrawOpacity": 0.10000000149011612,
+      "confidenceIntervalFillOpacity": 0.20000000298023224,
+      "confidenceIntervalLineWidth": 0.5,
+      "lineWidth": 1.5,
+      "plotConfidenceIntervalInAllPlots": true,
+      "xlog": true,
+      "xmajorgrids": true,
+      "xminorgrids": true,
+      "ymajorgrids": true,
+      "yminorgrids": false,
+      "ytick": "0,25,50,75,100"
+    },
+    "verboseCompilation": false
+  },
+  "statistics": {
+    "initialSolutions": {
+      "numDurationBins": 100
+    },
+    "percentiles": {
+      "sampleSize": {
+        "100": {
+          "populationPercentile": {
+            "0.01": {
+              "orderedIndex": 1
+            },
+            "0.05": {
+              "orderedIndex": 5
+            },
+            "0.25": {
+              "orderedIndex": 25
+            },
+            "0.50": {
+              "confidenceInterval": {
+                "0.99": {
+                  "confidence": 0.9906649518793552,
+                  "lowerOrderedIndex": 37,
+                  "upperOrderedIndex": 63
+                }
+              },
+              "orderedIndex": 50
+            },
+            "0.75": {
+              "orderedIndex": 75
+            },
+            "0.95": {
+              "orderedIndex": 95
+            },
+            "0.99": {
+              "orderedIndex": 99
+            }
+          }
+        }
+      }
+    }
+  }
+}
