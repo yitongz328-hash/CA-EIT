@@ -1061,6 +1061,10 @@ void InteractiveVisualizer::drawPlannerSpecificVisualizations(const std::size_t 
       return;
     }
 #ifdef PDT_EXTRA_EITSTAR_PR
+    case common::PLANNER_TYPE::CAEITSTAR: {
+      drawCAEITstarSpecificVisualizations(iteration);
+      return;
+    }
     case common::PLANNER_TYPE::EIRMSTAR:
     case common::PLANNER_TYPE::EITSTAR: {
       drawEITstarSpecificVisualizations(iteration);
@@ -2673,6 +2677,194 @@ void InteractiveVisualizer::drawMSTstarSpecificVisualizations(const std::size_t 
   }
 }
 #ifdef PDT_EXTRA_EITSTAR_PR
+void InteractiveVisualizer::drawCAEITstarSpecificVisualizations(const std::size_t iteration) const {
+  auto SolutionCost = getSolutionCost(displayIteration_).value();
+  if (!std::isnan(SolutionCost) && !std::isinf(SolutionCost)) {
+    drawTrueEllipse(SolutionCost);
+  }
+  // Get the CA-EIT* specific data.
+  auto caeitstarData =
+      std::dynamic_pointer_cast<const CAEITstarData>(getPlannerSpecificData(iteration));
+  if (bounds_.low.size() == 2u) {
+    // Get the forward queue.
+    auto forwardQueue = caeitstarData->getForwardQueue();
+    std::vector<Eigen::Vector2f> forwardQueueEdges;
+    forwardQueueEdges.reserve(2u * forwardQueue.size());
+    for (const auto& edge : forwardQueue) {
+      auto parentState = edge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      forwardQueueEdges.emplace_back(static_cast<float>((*parentState)[0u]),
+                                     static_cast<float>((*parentState)[1u]));
+      auto childState = edge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      forwardQueueEdges.emplace_back(static_cast<float>((*childState)[0u]),
+                                     static_cast<float>((*childState)[1u]));
+    }
+
+    // Draw the forward queue.
+    drawLines(forwardQueueEdges, 1.5f, lightblue);
+
+    // // Get the reverse queue.
+    // auto reverseQueue = caeitstarData->getReverseQueue();
+    // std::vector<Eigen::Vector2f> reverseQueueEdges;
+    // reverseQueueEdges.reserve(2u * reverseQueue.size());
+    // for (const auto& edge : reverseQueue) {
+    //   auto parentState = edge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+    //   reverseQueueEdges.emplace_back(static_cast<float>((*parentState)[0u]),
+    //                                  static_cast<float>((*parentState)[1u]));
+    //   auto childState = edge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+    //   reverseQueueEdges.emplace_back(static_cast<float>((*childState)[0u]),
+    //                                  static_cast<float>((*childState)[1u]));
+    // }
+
+    // // Draw the reverse queue.
+    // drawLines(reverseQueueEdges, 1.5f, yellow);
+
+    // Get the reverse tree.
+    auto reverseTree = caeitstarData->getReverseTree();
+    std::vector<Eigen::Vector2f> reverseTreeEdges;
+    reverseTreeEdges.reserve(2u * reverseTree.size());
+    for (const auto& edge : reverseTree) {
+      auto parentState = edge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      reverseTreeEdges.emplace_back(static_cast<float>((*parentState)[0u]),
+                                    static_cast<float>((*parentState)[1u]));
+      auto childState = edge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      reverseTreeEdges.emplace_back(static_cast<float>((*childState)[0u]),
+                                    static_cast<float>((*childState)[1u]));
+    }
+
+    // Draw the reverse tree.
+    drawLines(reverseTreeEdges, 2.0f, blue);
+
+    // Get the next edge in the forward queue.
+    auto nextForwardEdge = caeitstarData->getNextForwardEdge();
+
+    // If there are no more edges in the queue, this will return an edge with nullptrs.
+    if (nextForwardEdge.source && nextForwardEdge.target) {
+      std::vector<Eigen::Vector2f> nextEdge;
+      auto parentState =
+          nextForwardEdge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      auto childState =
+          nextForwardEdge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      nextEdge.emplace_back(static_cast<float>((*parentState)[0u]),
+                            static_cast<float>((*parentState)[1u]));
+      nextEdge.emplace_back(static_cast<float>((*childState)[0u]),
+                            static_cast<float>((*childState)[1u]));
+      // Draw the next edge.
+      drawLines(nextEdge, 3.0f, red);
+    }
+
+    // Get the next edge in the reverse queue.
+    auto nextReverseEdge = caeitstarData->getNextReverseEdge();
+
+    // If there are no more edges in the queue, this will return an edge with nullptrs.
+    if (nextReverseEdge.source && nextReverseEdge.target) {
+      std::vector<Eigen::Vector2f> nextEdge;
+      auto parentState =
+          nextReverseEdge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      auto childState =
+          nextReverseEdge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      nextEdge.emplace_back(static_cast<float>((*parentState)[0u]),
+                            static_cast<float>((*parentState)[1u]));
+      nextEdge.emplace_back(static_cast<float>((*childState)[0u]),
+                            static_cast<float>((*childState)[1u]));
+      // Draw the next edge.
+      drawLines(nextEdge, 3.0f, darkred);
+    }
+  } else if (bounds_.low.size() == 3u) {
+    // Get the forward queue.
+    auto forwardQueue = caeitstarData->getForwardQueue();
+    std::vector<Eigen::Vector3f> forwardQueueEdges;
+    forwardQueueEdges.reserve(2u * forwardQueue.size());
+    for (const auto& edge : forwardQueue) {
+      auto parentState = edge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      forwardQueueEdges.emplace_back(static_cast<float>((*parentState)[0u]),
+                                     static_cast<float>((*parentState)[1u]),
+                                     static_cast<float>((*parentState)[2u]));
+      auto childState = edge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      forwardQueueEdges.emplace_back(static_cast<float>((*childState)[0u]),
+                                     static_cast<float>((*childState)[1u]),
+                                     static_cast<float>((*childState)[2u]));
+    }
+
+    // Draw the forward queue.
+    drawLines(forwardQueueEdges, 1.5f, lightblue);
+
+    // Get the reverse queue.
+    auto reverseQueue = caeitstarData->getReverseQueue();
+    std::vector<Eigen::Vector3f> reverseQueueEdges;
+    reverseQueueEdges.reserve(2u * reverseQueue.size());
+    for (const auto& edge : reverseQueue) {
+      auto parentState = edge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      reverseQueueEdges.emplace_back(static_cast<float>((*parentState)[0u]),
+                                     static_cast<float>((*parentState)[1u]),
+                                     static_cast<float>((*parentState)[2u]));
+      auto childState = edge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      reverseQueueEdges.emplace_back(static_cast<float>((*childState)[0u]),
+                                     static_cast<float>((*childState)[1u]),
+                                     static_cast<float>((*childState)[2u]));
+    }
+
+    // Draw the reverse queue.
+    drawLines(reverseQueueEdges, 1.5f, yellow);
+
+    // Get the reverse tree.
+    auto reverseTree = caeitstarData->getReverseTree();
+    std::vector<Eigen::Vector3f> reverseTreeEdges;
+    reverseTreeEdges.reserve(2u * reverseTree.size());
+    for (const auto& edge : reverseTree) {
+      auto parentState = edge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      reverseTreeEdges.emplace_back(static_cast<float>((*parentState)[0u]),
+                                    static_cast<float>((*parentState)[1u]),
+                                    static_cast<float>((*parentState)[2u]));
+      auto childState = edge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      reverseTreeEdges.emplace_back(static_cast<float>((*childState)[0u]),
+                                    static_cast<float>((*childState)[1u]),
+                                    static_cast<float>((*childState)[2u]));
+    }
+
+    // Draw the reverse tree.
+    drawLines(reverseTreeEdges, 2.0f, blue);
+
+    // Get the next edge in the forward queue.
+    auto nextForwardEdge = caeitstarData->getNextForwardEdge();
+
+    // If there are no more edges in the queue, this will return an edge with nullptrs.
+    if (nextForwardEdge.source && nextForwardEdge.target) {
+      std::vector<Eigen::Vector3f> nextEdge;
+      auto parentState =
+          nextForwardEdge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      auto childState =
+          nextForwardEdge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      nextEdge.emplace_back(static_cast<float>((*parentState)[0u]),
+                            static_cast<float>((*parentState)[1u]),
+                            static_cast<float>((*parentState)[2u]));
+      nextEdge.emplace_back(static_cast<float>((*childState)[0u]),
+                            static_cast<float>((*childState)[1u]),
+                            static_cast<float>((*childState)[2u]));
+      // Draw the next edge.
+      drawLines(nextEdge, 3.0f, red);
+    }
+
+    // Get the next edge in the reverse queue.
+    auto nextReverseEdge = caeitstarData->getNextReverseEdge();
+
+    // If there are no more edges in the queue, this will return an edge with nullptrs.
+    if (nextReverseEdge.source && nextReverseEdge.target) {
+      std::vector<Eigen::Vector3f> nextEdge;
+      auto parentState =
+          nextReverseEdge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      auto childState =
+          nextReverseEdge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+      nextEdge.emplace_back(static_cast<float>((*parentState)[0u]),
+                            static_cast<float>((*parentState)[1u]),
+                            static_cast<float>((*parentState)[2u]));
+      nextEdge.emplace_back(static_cast<float>((*childState)[0u]),
+                            static_cast<float>((*childState)[1u]),
+                            static_cast<float>((*childState)[2u]));
+      // Draw the next edge.
+      drawLines(nextEdge, 3.0f, darkred);
+    }
+  }
+}
 void InteractiveVisualizer::drawEITstarSpecificVisualizations(const std::size_t iteration) const {
   auto SolutionCost = getSolutionCost(displayIteration_).value();
   if (!std::isnan(SolutionCost) && !std::isinf(SolutionCost)) {

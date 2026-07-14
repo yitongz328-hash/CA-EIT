@@ -561,6 +561,11 @@ void TikzVisualizer::drawPlannerSpecificVisualizations(
       break;
     }
 #ifdef PDT_EXTRA_EITSTAR_PR
+    case common::PLANNER_TYPE::CAEITSTAR: {
+      drawCAEITstarSpecificVisualizations(
+          std::dynamic_pointer_cast<const CAEITstarData>(plannerSpecificData));
+      break;
+    }
     case common::PLANNER_TYPE::EIRMSTAR:
     case common::PLANNER_TYPE::EITSTAR: {
       drawEITstarSpecificVisualizations(
@@ -805,6 +810,31 @@ void TikzVisualizer::drawGITstarSpecificVisualizations(
 }
 
 #ifdef PDT_EXTRA_EITSTAR_PR
+void TikzVisualizer::drawCAEITstarSpecificVisualizations(
+    const std::shared_ptr<const CAEITstarData>& caeitstarData) const {
+  // // Draw the backward search tree.
+  // for (const auto& edge : caeitstarData->getReverseTree()) {
+  //   const auto source = edge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+  //   const auto target = edge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>();
+  //   drawEdge(source, target, "edge, pdtlightblue");
+  // }
+
+  // Draw the top edge in the queue.
+  auto nextEdge = caeitstarData->getNextForwardEdge();
+  if (nextEdge.source && nextEdge.target) {
+    drawEdge(nextEdge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>(),
+             nextEdge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>(),
+             pgftikz::zlevels::EDGE_HIGHLIGHT, "edge, pdtred");
+  }
+
+  // // Draw the top edge in the queue.
+  // auto nextEdge = caeitstarData->getNextForwardEdge();
+  // if (nextEdge.source && nextEdge.target) {
+  //   drawEdge(nextEdge.source->raw()->as<ompl::base::RealVectorStateSpace::StateType>(),
+  //            nextEdge.target->raw()->as<ompl::base::RealVectorStateSpace::StateType>(),
+  //            "edge, pdtred");
+  // }
+}
 void TikzVisualizer::drawEITstarSpecificVisualizations(
     const std::shared_ptr<const EITstarData>& eitstarData) const {
   // // Draw the backward search tree.

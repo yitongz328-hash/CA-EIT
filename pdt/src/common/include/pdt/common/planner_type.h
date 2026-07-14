@@ -49,6 +49,7 @@ namespace common {
 enum class PLANNER_TYPE {
   INVALID,
   ABITSTAR,
+  CAEITSTAR,
   EITSTAR,
   FITSTAR,
   SFITSTAR,
@@ -76,6 +77,7 @@ enum class PLANNER_TYPE {
 NLOHMANN_JSON_SERIALIZE_ENUM(PLANNER_TYPE, {
                                                {PLANNER_TYPE::INVALID, "invalid"},
                                                {PLANNER_TYPE::ABITSTAR, "ABITstar"},
+                                               {PLANNER_TYPE::CAEITSTAR, "CAEITstar"},
                                                {PLANNER_TYPE::EITSTAR, "EITstar"},
                                                {PLANNER_TYPE::FITSTAR, "FITstar"},
                                                {PLANNER_TYPE::SFITSTAR, "SFITstar"},

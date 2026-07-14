@@ -32,6 +32,7 @@ src/ompl/geometric/planners/informedtrees/BITstar.h
 src/ompl/geometric/planners/informedtrees/ABITstar.h
 src/ompl/geometric/planners/informedtrees/AITstar.h
 src/ompl/geometric/planners/informedtrees/EITstar.h
+src/ompl/geometric/planners/informedtrees/CAEITstar.h
 src/ompl/geometric/planners/informedtrees/FITstar.h
 src/ompl/geometric/planners/informedtrees/SlideFITstar.h
 src/ompl/geometric/planners/informedtrees/DITstar.h

@@ -420,6 +420,49 @@ void MSTstarData::setNextReverseEdge(const ompl::geometric::mststar::Edge& edge)
 }
 
 #ifdef PDT_EXTRA_EITSTAR_PR
+std::vector<ompl::geometric::caeitstar::Edge> CAEITstarData::getReverseTree() const {
+  return reverseTree_;
+}
+
+std::vector<ompl::geometric::caeitstar::Edge> CAEITstarData::getForwardQueue() const {
+  return forwardQueue_;
+}
+
+std::vector<ompl::geometric::caeitstar::Edge> CAEITstarData::getReverseQueue() const {
+  return reverseQueue_;
+}
+
+ompl::geometric::caeitstar::Edge CAEITstarData::getNextForwardEdge() const {
+  return nextForwardEdge_;
+}
+
+ompl::geometric::caeitstar::Edge CAEITstarData::getNextReverseEdge() const {
+  return nextReverseEdge_;
+}
+
+void CAEITstarData::setReverseTree(
+    const std::vector<ompl::geometric::caeitstar::Edge>& tree) {
+  reverseTree_ = tree;
+}
+
+void CAEITstarData::setForwardQueue(
+    const std::vector<ompl::geometric::caeitstar::Edge>& queue) {
+  forwardQueue_ = queue;
+}
+
+void CAEITstarData::setReverseQueue(
+    const std::vector<ompl::geometric::caeitstar::Edge>& queue) {
+  reverseQueue_ = queue;
+}
+
+void CAEITstarData::setNextForwardEdge(const ompl::geometric::caeitstar::Edge& edge) {
+  nextForwardEdge_ = edge;
+}
+
+void CAEITstarData::setNextReverseEdge(const ompl::geometric::caeitstar::Edge& edge) {
+  nextReverseEdge_ = edge;
+}
+
 std::vector<ompl::geometric::eitstar::Edge> EITstarData::getReverseTree() const {
   return reverseTree_;
 }

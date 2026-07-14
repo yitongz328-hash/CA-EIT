@@ -144,6 +144,8 @@ class TikzVisualizer : public planning_contexts::ContextVisitor, public obstacle
   void drawGITstarSpecificVisualizations(
       const std::shared_ptr<const GITstarData>& gitstarData) const;
 #ifdef PDT_EXTRA_EITSTAR_PR
+  void drawCAEITstarSpecificVisualizations(
+      const std::shared_ptr<const CAEITstarData>& caeitstarData) const;
   void drawEITstarSpecificVisualizations(
       const std::shared_ptr<const EITstarData>& aitstarData) const;
   void drawMSTstarSpecificVisualizations(

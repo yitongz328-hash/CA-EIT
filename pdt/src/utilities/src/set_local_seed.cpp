@@ -48,6 +48,7 @@
 #include <ompl/geometric/planners/informedtrees/SlideFITstar.h>
 #include <ompl/geometric/planners/informedtrees/MSTstar.h>
 #ifdef PDT_EXTRA_EITSTAR_PR
+#include <ompl/geometric/planners/informedtrees/CAEITstar.h>
 #include <ompl/geometric/planners/informedtrees/EIRMstar.h>
 #include <ompl/geometric/planners/informedtrees/EITstar.h>
 #endif  // #ifdef PDT_EXTRA_EITSTAR_PR
@@ -155,6 +156,15 @@ void setLocalSeed(const std::shared_ptr<const config::Configuration> config,
         break;
       }
 #ifdef PDT_EXTRA_EITSTAR_PR
+      case common::PLANNER_TYPE::CAEITSTAR: {
+#ifdef PDT_EXTRA_SET_LOCAL_SEEDS
+        planner->as<ompl::geometric::CAEITstar>()->setLocalSeed(
+            config->get<std::size_t>("experiment/seed"));
+#else
+        warnSetLocalSeed();
+#endif  // #ifdef PDT_EXTRA_SET_LOCAL_SEEDS
+        break;
+      }
       case common::PLANNER_TYPE::EIRMSTAR:
       case common::PLANNER_TYPE::EITSTAR: {
         case common::PLANNER_TYPE::MSTSTAR: {

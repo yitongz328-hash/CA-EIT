@@ -42,6 +42,7 @@
 #include <ompl/geometric/planners/informedtrees/ABITstar.h>
 #include <ompl/geometric/planners/informedtrees/AITstar.h>
 #include <ompl/geometric/planners/informedtrees/BITstar.h>
+#include <ompl/geometric/planners/informedtrees/CAEITstar.h>
 #include <ompl/geometric/planners/informedtrees/DITstar.h>
 #include <ompl/geometric/planners/informedtrees/EITstar.h>
 #include <ompl/geometric/planners/informedtrees/FDITstar.h>
@@ -414,6 +415,10 @@ void BaseVisualizer::createData() {
             batchSizes_.push_back(planner_->as<ompl::geometric::AITstar>()->getBatchSize());
             break;
           }
+          case common::PLANNER_TYPE::CAEITSTAR: {
+            batchSizes_.push_back(planner_->as<ompl::geometric::CAEITstar>()->getBatchSize());
+            break;
+          }
           case common::PLANNER_TYPE::EITSTAR: {
             batchSizes_.push_back(planner_->as<ompl::geometric::EITstar>()->getBatchSize());
             break;
@@ -732,6 +737,29 @@ void BaseVisualizer::createData() {
           break;
         }
 #ifdef PDT_EXTRA_EITSTAR_PR
+        case common::PLANNER_TYPE::CAEITSTAR: {
+          auto caeitstarData = std::make_shared<CAEITstarData>(context_->getSpaceInformation());
+
+          caeitstarData->setReverseTree(
+              planner_->as<ompl::geometric::CAEITstar>()->getReverseTree());
+          caeitstarData->setForwardQueue(
+              planner_->as<ompl::geometric::CAEITstar>()->getForwardQueue());
+          caeitstarData->setReverseQueue(
+              planner_->as<ompl::geometric::CAEITstar>()->getReverseQueue());
+
+          if (!planner_->as<ompl::geometric::CAEITstar>()->isForwardQueueEmpty()) {
+            caeitstarData->setNextForwardEdge(
+                planner_->as<ompl::geometric::CAEITstar>()->getNextForwardEdge());
+          }
+          if (!planner_->as<ompl::geometric::CAEITstar>()->isReverseQueueEmpty()) {
+            caeitstarData->setNextReverseEdge(
+                planner_->as<ompl::geometric::CAEITstar>()->getNextReverseEdge());
+          }
+
+          std::scoped_lock lock(plannerSpecificDataMutex_);
+          plannerSpecificData_.push_back(caeitstarData);
+          break;
+        }
         case common::PLANNER_TYPE::EIRMSTAR:
         case common::PLANNER_TYPE::EITSTAR: {
           auto eitstarData = std::make_shared<EITstarData>(context_->getSpaceInformation());

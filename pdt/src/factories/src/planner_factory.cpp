@@ -65,6 +65,7 @@
 #include <pdt/common/planner_type.h>
 
 #ifdef PDT_EXTRA_EITSTAR_PR
+#include <ompl/geometric/planners/informedtrees/CAEITstar.h>
 #include <ompl/geometric/planners/informedtrees/EIRMstar.h>
 #include <ompl/geometric/planners/informedtrees/EITstar.h>
 #endif  // #ifdef PDT_EXTRA_EITSTAR_PR
@@ -300,6 +301,23 @@ PlannerFactory::create(const std::string &plannerName) const {
     }
 
 #ifdef PDT_EXTRA_EITSTAR_PR
+    case common::PLANNER_TYPE::CAEITSTAR: {
+      // Allocate and configure a CA-EIT* planner.
+      createTimer.start();
+      auto planner = std::make_shared<ompl::geometric::CAEITstar>(context_->getSpaceInformation());
+      planner->setProblemDefinition(context_->instantiateNewProblemDefinition());
+      createTimer.stop();
+      planner->setName(plannerName);
+      planner->enablePruning(config_->get<bool>(optionsKey + "/enablePruning"));
+      planner->setBatchSize(config_->get<unsigned>(optionsKey + "/batchSize"));
+      planner->setInitialNumberOfSparseCollisionChecks(
+          config_->get<std::size_t>(optionsKey + "/numInitialCollisionChecks"));
+      planner->setRadiusFactor(config_->get<double>(optionsKey + "/radiusFactor"));
+      planner->setUseKNearest(config_->get<bool>(optionsKey + "/useKNearest"));
+      planner->trackApproximateSolutions(
+          config_->get<bool>(optionsKey + "/trackApproximateSolutions"));
+      return {planner, common::PLANNER_TYPE::CAEITSTAR, createTimer.duration()};
+    }
     case common::PLANNER_TYPE::EIRMSTAR: {
       // Allocate and configure an EIRM* planner.
       createTimer.start();

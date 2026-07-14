@@ -112,6 +112,7 @@ class InteractiveVisualizer : public BaseVisualizer,
   void drawGITstarSpecificVisualizations(const std::size_t iteration) const;
   void drawMSTstarSpecificVisualizations(const std::size_t iteration) const;
 #ifdef PDT_EXTRA_EITSTAR_PR
+  void drawCAEITstarSpecificVisualizations(const std::size_t iteration) const;
   void drawEITstarSpecificVisualizations(const std::size_t iteration) const;
 #endif  // #ifdef PDT_EXTRA_EITSTAR_PR
   void drawLazyPRMstarSpecificVisualizations(const std::size_t iteration) const;

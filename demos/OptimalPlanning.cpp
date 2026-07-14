@@ -45,6 +45,7 @@
 // The supported optimal planners, in alphabetical order
 #include <ompl/geometric/planners/informedtrees/AITstar.h>
 #include <ompl/geometric/planners/informedtrees/BITstar.h>
+#include <ompl/geometric/planners/informedtrees/CAEITstar.h>
 #include <ompl/geometric/planners/informedtrees/EITstar.h>
 #include <ompl/geometric/planners/informedtrees/FITstar.h>
 #include <ompl/geometric/planners/informedtrees/SlideFITstar.h>
@@ -81,6 +82,7 @@ enum optimalPlanner
     PLANNER_AITSTAR,
     PLANNER_BFMTSTAR,
     PLANNER_BITSTAR,
+    PLANNER_CAEITSTAR,
     PLANNER_CFOREST,
     PLANNER_EITSTAR,
     PLANNER_FITSTAR,
@@ -176,6 +178,11 @@ ob::PlannerPtr allocatePlanner(ob::SpaceInformationPtr si, optimalPlanner planne
         case PLANNER_BITSTAR:
         {
             return std::make_shared<og::BITstar>(si);
+            break;
+        }
+        case PLANNER_CAEITSTAR:
+        {
+            return std::make_shared<og::CAEITstar>(si);
             break;
         }
         case PLANNER_CFOREST:
@@ -490,7 +497,7 @@ bool argParse(int argc, char **argv, double *runTimePtr, optimalPlanner *planner
         "must be greater than 0.")("planner,p", bpo::value<std::string>()->default_value("RRTstar"),
                                    "(Optional) Specify the optimal planner to use, defaults to RRTstar if not given. "
                                    "Valid options are AITstar, "
-                                   "BFMTstar, BITstar, CForest, EITstar, FITstar, SFITstar, DITstar, FDITstar, MITstar,GITstar, EIRMstar, FMTstar, InformedRRTstar, MSTstar, PRMstar, RRTstar, "
+                                   "BFMTstar, BITstar, CAEITstar, CForest, EITstar, FITstar, SFITstar, DITstar, FDITstar, MITstar,GITstar, EIRMstar, FMTstar, InformedRRTstar, MSTstar, PRMstar, RRTstar, "
                                    "and SORRTstar.")  // Alphabetical order
         ("objective,o", bpo::value<std::string>()->default_value("PathLength"),
          "(Optional) Specify the optimization objective, defaults to PathLength if not given. Valid options are "
@@ -557,6 +564,10 @@ bool argParse(int argc, char **argv, double *runTimePtr, optimalPlanner *planner
     else if (boost::iequals("BITstar", plannerStr))
     {
         *plannerPtr = PLANNER_BITSTAR;
+    }
+    else if (boost::iequals("CAEITstar", plannerStr))
+    {
+        *plannerPtr = PLANNER_CAEITSTAR;
     }
     else if (boost::iequals("CForest", plannerStr))
     {

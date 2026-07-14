@@ -50,6 +50,7 @@ OMPL_POP_CLANG
 #include "ompl/geometric/planners/informedtrees/ABITstar.h"
 #include "ompl/geometric/planners/informedtrees/BITstar.h"
 #include "ompl/geometric/planners/cforest/CForest.h"
+#include "ompl/geometric/planners/informedtrees/CAEITstar.h"
 #include "ompl/geometric/planners/informedtrees/EITstar.h"
 #include "ompl/geometric/planners/informedtrees/DITstar.h"
 #include "ompl/geometric/planners/informedtrees/EIRMstar.h"
@@ -384,6 +385,16 @@ protected:
     }
 };
 
+class CAEITstarTest : public TestPlanner
+{
+protected:
+
+    base::PlannerPtr newPlanner(const base::SpaceInformationPtr &si) const override
+    {
+        return std::make_shared<geometric::CAEITstar>(si);
+    }
+};
+
 class EIRMstarTest : public TestPlanner
 {
 protected:
@@ -452,6 +463,7 @@ OMPL_PLANNER_TEST(ABITstar)
 OMPL_PLANNER_TEST(AITstar)
 OMPL_PLANNER_TEST(BITstar)
 OMPL_PLANNER_TEST(CForest)
+OMPL_PLANNER_TEST(CAEITstar)
 OMPL_PLANNER_TEST(EITstar)
 OMPL_PLANNER_TEST(DITstar)
 OMPL_PLANNER_TEST(EIRMstar)

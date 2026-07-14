@@ -63,6 +63,8 @@
 #include <ompl/geometric/planners/informedtrees/MSTstar.h>
 #include <ompl/geometric/planners/informedtrees/mststar/Edge.h>
 #ifdef PDT_EXTRA_EITSTAR_PR
+#include <ompl/geometric/planners/informedtrees/CAEITstar.h>
+#include <ompl/geometric/planners/informedtrees/caeitstar/Edge.h>
 #include <ompl/geometric/planners/informedtrees/EITstar.h>
 #include <ompl/geometric/planners/informedtrees/eitstar/Edge.h>
 #endif  // #ifdef PDT_EXTRA_EITSTAR_PR
@@ -351,6 +353,31 @@ class MSTstarData : public PlannerSpecificData {
 };
 
 #ifdef PDT_EXTRA_EITSTAR_PR
+class CAEITstarData : public PlannerSpecificData {
+ public:
+  explicit CAEITstarData(const ompl::base::SpaceInformationPtr& spaceInfo) :
+      PlannerSpecificData(spaceInfo) {}
+
+  std::vector<ompl::geometric::caeitstar::Edge> getReverseTree() const;
+  std::vector<ompl::geometric::caeitstar::Edge> getForwardQueue() const;
+  std::vector<ompl::geometric::caeitstar::Edge> getReverseQueue() const;
+  ompl::geometric::caeitstar::Edge getNextForwardEdge() const;
+  ompl::geometric::caeitstar::Edge getNextReverseEdge() const;
+
+  void setReverseTree(const std::vector<ompl::geometric::caeitstar::Edge>& tree);
+  void setForwardQueue(const std::vector<ompl::geometric::caeitstar::Edge>& queue);
+  void setReverseQueue(const std::vector<ompl::geometric::caeitstar::Edge>& queue);
+  void setNextForwardEdge(const ompl::geometric::caeitstar::Edge& edge);
+  void setNextReverseEdge(const ompl::geometric::caeitstar::Edge& edge);
+
+ private:
+  std::vector<ompl::geometric::caeitstar::Edge> reverseTree_{};
+  std::vector<ompl::geometric::caeitstar::Edge> forwardQueue_{};
+  std::vector<ompl::geometric::caeitstar::Edge> reverseQueue_{};
+  ompl::geometric::caeitstar::Edge nextForwardEdge_{};
+  ompl::geometric::caeitstar::Edge nextReverseEdge_{};
+};
+
 class EITstarData : public PlannerSpecificData {
  public:
   EITstarData(const ompl::base::SpaceInformationPtr& spaceInfo) : PlannerSpecificData(spaceInfo) {}

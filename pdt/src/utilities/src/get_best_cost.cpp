@@ -61,6 +61,7 @@
 #include <ompl/geometric/planners/informedtrees/GITstar.h>
 
 #ifdef PDT_EXTRA_EITSTAR_PR
+#include <ompl/geometric/planners/informedtrees/CAEITstar.h>
 #include <ompl/geometric/planners/informedtrees/EIRMstar.h>
 #include <ompl/geometric/planners/informedtrees/EITstar.h>
 #endif  // #ifdef PDT_EXTRA_EITSTAR_PR
@@ -105,6 +106,9 @@ ompl::base::Cost getBestCost(const ompl::base::PlannerPtr& planner,
       return planner->as<ompl::geometric::MSTstar>()->bestCost();
     }
 #ifdef PDT_EXTRA_EITSTAR_PR
+    case common::PLANNER_TYPE::CAEITSTAR: {
+      return planner->as<ompl::geometric::CAEITstar>()->bestCost();
+    }
     case common::PLANNER_TYPE::EIRMSTAR: {
       return planner->as<ompl::geometric::EIRMstar>()->bestCost();
     }
