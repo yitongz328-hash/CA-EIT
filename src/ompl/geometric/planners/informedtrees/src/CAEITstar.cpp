@@ -37,6 +37,7 @@
 #include "ompl/geometric/planners/informedtrees/CAEITstar.h"
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
 
 #include "ompl/base/objectives/PathLengthOptimizationObjective.h"
@@ -79,6 +80,11 @@ namespace ompl
                                &CAEITstar::areApproximateSolutionsTracked, "0,1");
             declareParam<unsigned int>("set_max_num_goals", this, &CAEITstar::setMaxNumberOfGoals,
                                        &CAEITstar::getMaxNumberOfGoals, "1:1:1000");
+            declareParam<double>("curvature_sampling_ratio", this, &CAEITstar::setCurvatureSamplingRatio,
+                                 &CAEITstar::getCurvatureSamplingRatio, "0.0:0.01:1.0");
+            declareParam<double>("curvature_subdomain_radius_ratio", this,
+                                 &CAEITstar::setCurvatureSubdomainRadiusRatio,
+                                 &CAEITstar::getCurvatureSubdomainRadiusRatio, "0.001:0.001:1.0");
 
             // Register the progress properties.
             addPlannerProgressProperty("iterations INTEGER", [this]() { return std::to_string(iteration_); });
@@ -89,6 +95,10 @@ namespace ompl
                                        [this]() { return std::to_string(numCollisionCheckedEdges_); });
             addPlannerProgressProperty("nearest neighbour calls INTEGER",
                                        [this]() { return std::to_string(graph_.getNumberOfNearestNeighborCalls()); });
+            addPlannerProgressProperty("curvature subdomain samples INTEGER",
+                                       [this]() { return std::to_string(graph_.getNumberOfCurvatureSamples()); });
+            addPlannerProgressProperty("original informed samples INTEGER",
+                                       [this]() { return std::to_string(graph_.getNumberOfInformedSamples()); });
         }
 
         CAEITstar::~CAEITstar()
@@ -229,6 +239,8 @@ namespace ompl
             goalVertices_.clear();
             objective_.reset();
             graph_.clear();
+            curvaturePath_.reset();
+            pathCurvatures_.clear();
 
             // Reset the solution costs. Cannot use infiniteCost() before resetting the objective because the objective
             // of a new problem definition objective might define that differently than the old.
@@ -257,6 +269,8 @@ namespace ompl
                 startVertices_.clear();
                 goalVertices_.clear();
                 graph_.clearQuery();
+                curvaturePath_.reset();
+                pathCurvatures_.clear();
                 solutionCost_ = objective_->infiniteCost();
                 reverseCost_ = objective_->infiniteCost();
                 approximateSolutionCost_ = objective_->infiniteCost();
@@ -292,6 +306,54 @@ namespace ompl
         unsigned int CAEITstar::getBatchSize() const
         {
             return batchSize_;
+        }
+
+        const std::vector<double> &CAEITstar::getPathCurvatures() const
+        {
+            return pathCurvatures_;
+        }
+
+        std::vector<const ompl::base::State *> CAEITstar::getCurvatureSubdomainCenters() const
+        {
+            std::vector<const ompl::base::State *> centers;
+            if (!curvaturePath_)
+            {
+                return centers;
+            }
+
+            for (std::size_t index = 1u; index + 1u < curvaturePath_->getStateCount(); ++index)
+            {
+                if (pathCurvatures_[index] > 1e-9)
+                {
+                    centers.emplace_back(curvaturePath_->getState(index));
+                }
+            }
+            return centers;
+        }
+
+        double CAEITstar::getCurvatureSubdomainRadius() const
+        {
+            return graph_.getCurvatureSubdomainRadiusRatio() * space_->getMaximumExtent();
+        }
+
+        void CAEITstar::setCurvatureSamplingRatio(double ratio)
+        {
+            graph_.setCurvatureSamplingRatio(ratio);
+        }
+
+        double CAEITstar::getCurvatureSamplingRatio() const
+        {
+            return graph_.getCurvatureSamplingRatio();
+        }
+
+        void CAEITstar::setCurvatureSubdomainRadiusRatio(double ratio)
+        {
+            graph_.setCurvatureSubdomainRadiusRatio(ratio);
+        }
+
+        double CAEITstar::getCurvatureSubdomainRadiusRatio() const
+        {
+            return graph_.getCurvatureSubdomainRadiusRatio();
         }
 
         void CAEITstar::setInitialNumberOfSparseCollisionChecks(std::size_t numChecks)
@@ -842,6 +904,51 @@ namespace ompl
             return path;
         }
 
+        std::vector<double>
+        CAEITstar::computePathCurvatures(const ompl::geometric::PathGeometric &path) const
+        {
+            const auto stateCount = path.getStateCount();
+            std::vector<double> curvatures(stateCount, 0.0);
+            if (stateCount < 3u)
+            {
+                return curvatures;
+            }
+
+            // The turning angle follows from the metric triangle with consecutive side lengths a and b and chord c:
+            //   theta = acos((c^2 - a^2 - b^2) / (2ab)).
+            // Dividing theta by the mean adjacent arc length gives the discrete curvature.
+            for (std::size_t index = 1u; index + 1u < stateCount; ++index)
+            {
+                const auto a = space_->distance(path.getState(index - 1u), path.getState(index));
+                const auto b = space_->distance(path.getState(index), path.getState(index + 1u));
+                const auto c = space_->distance(path.getState(index - 1u), path.getState(index + 1u));
+                if (a <= std::numeric_limits<double>::epsilon() || b <= std::numeric_limits<double>::epsilon())
+                {
+                    continue;
+                }
+
+                const auto cosine = std::min(1.0, std::max(-1.0, (c * c - a * a - b * b) / (2.0 * a * b)));
+                const auto turningAngle = std::acos(cosine);
+                curvatures[index] = turningAngle / (0.5 * (a + b));
+            }
+
+            return curvatures;
+        }
+
+        void CAEITstar::updatePathCurvatures(const ompl::geometric::PathGeometric &path)
+        {
+            curvaturePath_ = std::make_shared<ompl::geometric::PathGeometric>(path);
+            pathCurvatures_ = computePathCurvatures(*curvaturePath_);
+
+            std::vector<const ompl::base::State *> pathStates;
+            pathStates.reserve(curvaturePath_->getStateCount());
+            for (std::size_t index = 0u; index < curvaturePath_->getStateCount(); ++index)
+            {
+                pathStates.emplace_back(curvaturePath_->getState(index));
+            }
+            graph_.updateCurvatureSubdomains(pathStates, pathCurvatures_);
+        }
+
         bool CAEITstar::continueSolving(const ompl::base::PlannerTerminationCondition &terminationCondition) const
         {
             // We stop solving the problem if:
@@ -1047,8 +1154,12 @@ namespace ompl
                 // Update the best cost.
                 solutionCost_ = goal->getCurrentCostToCome();
 
+                // Construct the solution path and update the curvature at each of its original vertices.
+                const auto path = getPathToState(goal);
+                updatePathCurvatures(*path);
+
                 // Register this solution with the problem definition.
-                ompl::base::PlannerSolution solution(getPathToState(goal));
+                ompl::base::PlannerSolution solution(path);
                 solution.setPlannerName(name_);
                 solution.setOptimized(objective_, solutionCost_, objective_->isSatisfied(solutionCost_));
                 problem_->addSolutionPath(solution);

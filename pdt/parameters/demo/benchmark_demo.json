@@ -2,12 +2,9 @@
     "experiment": {
         "executable": "benchmark",
         "planners": [
-
-
-            "defaultRRTConnect",
-            "defaultInformedRRTstar",
-            "defaultBITstar",
-            "defaultMSTstar"
+            "defaultEITstar",
+            "defaultCAEITstar",
+            "defaultRRTstar"
         ],
         "context": "defaultRandomRectangles2D", 
         "numRuns": 100,
@@ -82,6 +79,9 @@
 
     },
     "context": {
+        "defaultRandomRectangles2D": {
+            "numObstacles": 20
+        },
         "TwoRoomsTable": {
             "type": "OpenRaveSE3",
             "objective": "defaultPathLength",

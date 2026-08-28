@@ -59,6 +59,7 @@ namespace ompl
                          false /* rebalancing */)  // These are the defaults. Play with them.
               , spaceInfo_(spaceInfo)
               , space_(spaceInfo->getStateSpace())
+              , localSampler_(space_->allocDefaultStateSampler())
               , dimension_(spaceInfo->getStateDimension())
               , unitNBallMeasure_(unitNBallMeasure(spaceInfo->getStateDimension()))
               , solutionCost_(solutionCost)
@@ -113,6 +114,9 @@ namespace ompl
                 goalStates_.clear();
                 prunedStartStates_.clear();
                 prunedGoalStates_.clear();
+                clearCurvatureSubdomains();
+                numCurvatureSamples_ = 0u;
+                numInformedSamples_ = 0u;
 
                 buffer_.clear();
                 startGoalBuffer_.clear();
@@ -173,6 +177,9 @@ namespace ompl
                 goalStates_.clear();
                 prunedStartStates_.clear();
                 prunedGoalStates_.clear();
+                clearCurvatureSubdomains();
+                numCurvatureSamples_ = 0u;
+                numInformedSamples_ = 0u;
 
                 newSamples_.clear();
 
@@ -389,6 +396,16 @@ namespace ompl
                 return numValidSamples_;
             }
 
+            unsigned int RandomGeometricGraph::getNumberOfCurvatureSamples() const
+            {
+                return numCurvatureSamples_;
+            }
+
+            unsigned int RandomGeometricGraph::getNumberOfInformedSamples() const
+            {
+                return numInformedSamples_;
+            }
+
             unsigned int RandomGeometricGraph::getNumberOfNearestNeighborCalls() const
             {
                 return numNearestNeighborCalls_;
@@ -509,25 +526,79 @@ namespace ompl
                 else
                 {
                     bool foundValidSample = false;
+                    bool sampledFromCurvatureSubdomain = false;
                     do  // Sample randomly until a valid state is found.
                     {
-                        if (isMultiqueryEnabled_)
+                        const auto subdomainRadius =
+                            curvatureSubdomainRadiusRatio_ * space_->getMaximumExtent();
+                        const bool useCurvatureSubdomain = !curvatureSubdomainCenters_.empty() &&
+                                                           std::isfinite(subdomainRadius) && subdomainRadius > 0.0 &&
+                                                           rng_.uniform01() < curvatureSamplingRatio_;
+
+                        if (useCurvatureSubdomain)
+                        {
+                            const auto subdomainIndex = sampleCurvatureSubdomainIndex();
+                            const auto &center = curvatureSubdomainCenters_[subdomainIndex];
+                            for (unsigned int attempt = 0u;
+                                 attempt < maxCurvatureSamplingAttempts_ &&
+                                 (attempt == 0u || !terminationCondition);
+                                 ++attempt)
+                            {
+                                // RealVectorStateSampler samples a box around the center. Rejecting candidates outside
+                                // the metric radius restricts this to the desired circular subdomain in 2D.
+                                localSampler_->sampleUniformNear(state->raw(), center->raw(), subdomainRadius);
+                                ++numSampledStates_;
+
+                                const bool isInSubdomain =
+                                    space_->distance(state->raw(), center->raw()) <= subdomainRadius;
+                                foundValidSample = isInSubdomain && !canBePruned(state) &&
+                                                   spaceInfo_->isValid(state->raw());
+                                if (foundValidSample)
+                                {
+                                    sampledFromCurvatureSubdomain = true;
+                                    break;
+                                }
+                            }
+                        }
+
+                        // If no curvature subdomain was selected, preserve the original EIT* behaviour exactly:
+                        // always make at least one sampling attempt before checking the termination condition.  This
+                        // matters when clients (such as PDT's visualizer) repeatedly call solve() with a one-iteration
+                        // termination condition.  Guarding this first attempt with !terminationCondition prevents a
+                        // partially collected batch from ever being completed.
+                        if (!useCurvatureSubdomain && isMultiqueryEnabled_)
                         {
                             // If we are doing multiquery planning, we sample uniformly, and reject samples that can
                             // not improve the solution. This means that we need to sample the whole space, and add
                             // the samples to the buffer
                             sampler_->sampleUniform(state->raw(), objective_->infiniteCost());
+                            ++numSampledStates_;
+                            foundValidSample = spaceInfo_->isValid(state->raw());
                         }
-                        else
+                        else if (!useCurvatureSubdomain)
                         {
                             // In case we are not doing multiquery planning, we can still directly sample the informed
                             // set.
                             sampler_->sampleUniform(state->raw(), solutionCost_);
+                            ++numSampledStates_;
+                            foundValidSample = spaceInfo_->isValid(state->raw());
                         }
 
-                        ++numSampledStates_;
-                        // Check if the sample is valid.
-                        foundValidSample = spaceInfo_->isValid(state->raw());
+                        // A failed curvature attempt falls back to the original EIT* informed sampler while time
+                        // remains.  The local branch itself has already made at least one attempt.
+                        if (useCurvatureSubdomain && !foundValidSample && !terminationCondition)
+                        {
+                            if (isMultiqueryEnabled_)
+                            {
+                                sampler_->sampleUniform(state->raw(), objective_->infiniteCost());
+                            }
+                            else
+                            {
+                                sampler_->sampleUniform(state->raw(), solutionCost_);
+                            }
+                            ++numSampledStates_;
+                            foundValidSample = spaceInfo_->isValid(state->raw());
+                        }
                     } while (!foundValidSample && !terminationCondition);
 
                     // The sample is invalid, but we have to return to respect the termination condition.
@@ -538,6 +609,14 @@ namespace ompl
 
                     // We've found a valid sample.
                     ++numValidSamples_;
+                    if (sampledFromCurvatureSubdomain)
+                    {
+                        ++numCurvatureSamples_;
+                    }
+                    else if (!curvatureSubdomainCenters_.empty())
+                    {
+                        ++numInformedSamples_;
+                    }
 
                     // and we add it to the buffer
                     buffer_.emplace_back(state);
@@ -670,6 +749,86 @@ namespace ompl
             unsigned int RandomGeometricGraph::getMaxNumberOfGoals() const
             {
                 return maxNumGoals_;
+            }
+
+            void RandomGeometricGraph::setCurvatureSamplingRatio(double ratio)
+            {
+                if (!(ratio >= 0.0 && ratio <= 1.0))
+                {
+                    throw ompl::Exception("The curvature sampling ratio must be in [0, 1].");
+                }
+                curvatureSamplingRatio_ = ratio;
+            }
+
+            double RandomGeometricGraph::getCurvatureSamplingRatio() const
+            {
+                return curvatureSamplingRatio_;
+            }
+
+            void RandomGeometricGraph::setCurvatureSubdomainRadiusRatio(double ratio)
+            {
+                if (!(ratio > 0.0))
+                {
+                    throw ompl::Exception("The curvature subdomain radius ratio must be positive.");
+                }
+                curvatureSubdomainRadiusRatio_ = ratio;
+            }
+
+            double RandomGeometricGraph::getCurvatureSubdomainRadiusRatio() const
+            {
+                return curvatureSubdomainRadiusRatio_;
+            }
+
+            void RandomGeometricGraph::updateCurvatureSubdomains(
+                const std::vector<const ompl::base::State *> &states, const std::vector<double> &curvatures)
+            {
+                if (states.size() != curvatures.size())
+                {
+                    throw ompl::Exception("A curvature value is required for every path state.");
+                }
+
+                clearCurvatureSubdomains();
+                if (states.size() < 3u)
+                {
+                    return;
+                }
+
+                double curvatureSum = 0.0;
+                for (std::size_t index = 1u; index + 1u < states.size(); ++index)
+                {
+                    if (curvatures[index] > 1e-9)
+                    {
+                        auto center = std::make_shared<State>(spaceInfo_, objective_);
+                        space_->copyState(center->raw(), states[index]);
+                        curvatureSubdomainCenters_.emplace_back(center);
+                        curvatureSum += curvatures[index];
+                        cumulativeCurvatureWeights_.emplace_back(curvatureSum);
+                    }
+                }
+
+                if (curvatureSum > 0.0)
+                {
+                    for (auto &weight : cumulativeCurvatureWeights_)
+                    {
+                        weight /= curvatureSum;
+                    }
+                    cumulativeCurvatureWeights_.back() = 1.0;
+                }
+            }
+
+            void RandomGeometricGraph::clearCurvatureSubdomains()
+            {
+                curvatureSubdomainCenters_.clear();
+                cumulativeCurvatureWeights_.clear();
+            }
+
+            std::size_t RandomGeometricGraph::sampleCurvatureSubdomainIndex()
+            {
+                assert(!cumulativeCurvatureWeights_.empty());
+                const auto sample = rng_.uniform01();
+                const auto it = std::lower_bound(cumulativeCurvatureWeights_.begin(),
+                                                 cumulativeCurvatureWeights_.end(), sample);
+                return static_cast<std::size_t>(std::distance(cumulativeCurvatureWeights_.begin(), it));
             }
 
             std::vector<std::weak_ptr<State>>

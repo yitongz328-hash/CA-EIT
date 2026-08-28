@@ -4,11 +4,13 @@
             "type": "CAEITstar",
             "isAnytime": true,
             "report": {
-                "color": "pdtgreen",
+                "color": "pdtyellow",
                 "name": "CA-EIT*"
             },
             "options": {
                 "batchSize": 100,
+                "curvatureSamplingRatio": 0.5,
+                "curvatureSubdomainRadiusRatio": 0.05,
                 "radiusFactor": 1.001,
                 "repairFactor": 1.2,
                 "useKNearest": true,

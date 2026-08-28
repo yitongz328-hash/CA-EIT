@@ -755,6 +755,9 @@ void BaseVisualizer::createData() {
             caeitstarData->setNextReverseEdge(
                 planner_->as<ompl::geometric::CAEITstar>()->getNextReverseEdge());
           }
+          caeitstarData->setCurvatureSubdomains(
+              planner_->as<ompl::geometric::CAEITstar>()->getCurvatureSubdomainCenters(),
+              planner_->as<ompl::geometric::CAEITstar>()->getCurvatureSubdomainRadius());
 
           std::scoped_lock lock(plannerSpecificDataMutex_);
           plannerSpecificData_.push_back(caeitstarData);

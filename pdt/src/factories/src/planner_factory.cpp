@@ -310,6 +310,10 @@ PlannerFactory::create(const std::string &plannerName) const {
       planner->setName(plannerName);
       planner->enablePruning(config_->get<bool>(optionsKey + "/enablePruning"));
       planner->setBatchSize(config_->get<unsigned>(optionsKey + "/batchSize"));
+      planner->setCurvatureSamplingRatio(
+          config_->get<double>(optionsKey + "/curvatureSamplingRatio"));
+      planner->setCurvatureSubdomainRadiusRatio(
+          config_->get<double>(optionsKey + "/curvatureSubdomainRadiusRatio"));
       planner->setInitialNumberOfSparseCollisionChecks(
           config_->get<std::size_t>(optionsKey + "/numInitialCollisionChecks"));
       planner->setRadiusFactor(config_->get<double>(optionsKey + "/radiusFactor"));

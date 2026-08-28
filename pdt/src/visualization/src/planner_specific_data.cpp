@@ -440,6 +440,14 @@ ompl::geometric::caeitstar::Edge CAEITstarData::getNextReverseEdge() const {
   return nextReverseEdge_;
 }
 
+std::vector<std::vector<double>> CAEITstarData::getCurvatureSubdomainCenters() const {
+  return curvatureSubdomainCenters_;
+}
+
+double CAEITstarData::getCurvatureSubdomainRadius() const {
+  return curvatureSubdomainRadius_;
+}
+
 void CAEITstarData::setReverseTree(
     const std::vector<ompl::geometric::caeitstar::Edge>& tree) {
   reverseTree_ = tree;
@@ -461,6 +469,18 @@ void CAEITstarData::setNextForwardEdge(const ompl::geometric::caeitstar::Edge& e
 
 void CAEITstarData::setNextReverseEdge(const ompl::geometric::caeitstar::Edge& edge) {
   nextReverseEdge_ = edge;
+}
+
+void CAEITstarData::setCurvatureSubdomains(
+    const std::vector<const ompl::base::State*>& centers, const double radius) {
+  curvatureSubdomainCenters_.clear();
+  curvatureSubdomainCenters_.reserve(centers.size());
+  for (const auto* center : centers) {
+    std::vector<double> coordinates;
+    spaceInfo_->getStateSpace()->copyToReals(coordinates, center);
+    curvatureSubdomainCenters_.emplace_back(std::move(coordinates));
+  }
+  curvatureSubdomainRadius_ = radius;
 }
 
 std::vector<ompl::geometric::eitstar::Edge> EITstarData::getReverseTree() const {

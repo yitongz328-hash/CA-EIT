@@ -157,6 +157,27 @@ namespace ompl
             /** \brief Returns the maximum number of goals CA-EIT* will sample from sampleable goal regions. */
             unsigned int getMaxNumberOfGoals() const;
 
+            /** \brief Sets the fraction of samples requested from curvature subdomains. */
+            void setCurvatureSamplingRatio(double ratio);
+
+            /** \brief Returns the fraction of samples requested from curvature subdomains. */
+            double getCurvatureSamplingRatio() const;
+
+            /** \brief Sets the curvature subdomain radius as a fraction of the state space maximum extent. */
+            void setCurvatureSubdomainRadiusRatio(double ratio);
+
+            /** \brief Returns the curvature subdomain radius as a fraction of the state space maximum extent. */
+            double getCurvatureSubdomainRadiusRatio() const;
+
+            /** \brief Returns the discrete curvatures of the vertices on the most recent solution path. */
+            const std::vector<double> &getPathCurvatures() const;
+
+            /** \brief Returns the centers of the active curvature sampling subdomains. */
+            std::vector<const ompl::base::State *> getCurvatureSubdomainCenters() const;
+
+            /** \brief Returns the radius of the active curvature sampling subdomains. */
+            double getCurvatureSubdomainRadius() const;
+
             /** \brief Returns true if the forward queue is empty */
             bool isForwardQueueEmpty() const;
 
@@ -273,6 +294,12 @@ namespace ompl
             /** \brief Updates the solution with a given goal state. */
             void updateExactSolution(const std::shared_ptr<caeitstar::State> &goalState);
 
+            /** \brief Updates the discrete curvatures of the vertices on a solution path. */
+            void updatePathCurvatures(const ompl::geometric::PathGeometric &path);
+
+            /** \brief Computes the discrete curvature at every vertex of a path. */
+            std::vector<double> computePathCurvatures(const ompl::geometric::PathGeometric &path) const;
+
             /** \brief Checks whether the input vertex is the new best approximate solution and updates the solution in
              * the problem definition if so. **/
             void updateApproximateSolution(const std::shared_ptr<caeitstar::State> &state);
@@ -368,6 +395,12 @@ namespace ompl
 
             /** \brief The number of states added when the approximation is updated. */
             unsigned int batchSize_{100u};
+
+            /** \brief A copy of the most recent solution path used for curvature computation. */
+            std::shared_ptr<ompl::geometric::PathGeometric> curvaturePath_{nullptr};
+
+            /** \brief The discrete curvature at every vertex of curvaturePath_. */
+            std::vector<double> pathCurvatures_{};
 
             /** \brief The current suboptimality factor of the forward search. */
             double suboptimalityFactor_{std::numeric_limits<double>::infinity()};

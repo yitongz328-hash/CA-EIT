@@ -2686,6 +2686,28 @@ void InteractiveVisualizer::drawCAEITstarSpecificVisualizations(const std::size_
   auto caeitstarData =
       std::dynamic_pointer_cast<const CAEITstarData>(getPlannerSpecificData(iteration));
   if (bounds_.low.size() == 2u) {
+    // Draw the circular boundaries used by curvature subdomain sampling.
+    const auto subdomainRadius = static_cast<float>(caeitstarData->getCurvatureSubdomainRadius());
+    constexpr std::size_t numCircleSegments = 96u;
+    for (const auto& coordinates : caeitstarData->getCurvatureSubdomainCenters()) {
+      if (coordinates.size() < 2u || !(subdomainRadius > 0.0f)) {
+        continue;
+      }
+
+      const Eigen::Vector2f center(static_cast<float>(coordinates[0u]),
+                                   static_cast<float>(coordinates[1u]));
+      std::vector<Eigen::Vector2f> circle;
+      circle.reserve(numCircleSegments + 1u);
+      for (std::size_t segment = 0u; segment <= numCircleSegments; ++segment) {
+        const auto angle = static_cast<float>(2.0 * M_PI * static_cast<double>(segment) /
+                                              static_cast<double>(numCircleSegments));
+        circle.emplace_back(center[0u] + subdomainRadius * std::cos(angle),
+                            center[1u] + subdomainRadius * std::sin(angle));
+      }
+      drawPath(circle, 2.5f, yellow, 0.8f);
+      drawPoint(center, yellow, 5.0f);
+    }
+
     // Get the forward queue.
     auto forwardQueue = caeitstarData->getForwardQueue();
     std::vector<Eigen::Vector2f> forwardQueueEdges;
