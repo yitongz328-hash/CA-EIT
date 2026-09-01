@@ -137,7 +137,26 @@ namespace ompl
                 /** \brief Returns the curvature subdomain radius as a fraction of the state space maximum extent. */
                 double getCurvatureSubdomainRadiusRatio() const;
 
-                /** \brief Replaces the curvature subdomains with the positively curved states in the given path. */
+                /** \brief Returns the minimum discrete curvature required to construct a sampling subdomain. */
+                static constexpr double getCurvatureSubdomainThreshold() noexcept
+                {
+                    return 2.0;
+                }
+
+                /** \brief Returns the minimum center distance as a multiple of the subdomain radius. */
+                static constexpr double getCurvatureSubdomainCenterSeparationFactor() noexcept
+                {
+                    return 0.5;
+                }
+
+                /** \brief Returns path-state indices retained as curvature subdomain centers. */
+                const std::vector<std::size_t> &getCurvatureSubdomainStateIndices() const noexcept;
+
+                /** \brief Returns path-state indices rejected by the threshold or center separation filter. */
+                const std::vector<std::size_t> &getRejectedCurvatureSubdomainStateIndices() const noexcept;
+
+                /** \brief Replaces the curvature subdomains with the sufficiently curved states in the given path.
+                 * Sampling weights are computed only from the retained states. */
                 void updateCurvatureSubdomains(const std::vector<const ompl::base::State *> &states,
                                                const std::vector<double> &curvatures);
 
@@ -293,11 +312,17 @@ namespace ompl
                 /** \brief The random number generator used to select the sampling mode and curvature subdomain. */
                 ompl::RNG rng_{};
 
-                /** \brief Copies of the positively curved vertices of the incumbent solution path. */
+                /** \brief Copies of the sufficiently curved vertices of the incumbent solution path. */
                 std::vector<std::shared_ptr<State>> curvatureSubdomainCenters_{};
 
                 /** \brief Cumulative normalized curvature weights used to select a subdomain. */
                 std::vector<double> cumulativeCurvatureWeights_{};
+
+                /** \brief Indices of path states retained as curvature subdomain centers. */
+                std::vector<std::size_t> curvatureSubdomainStateIndices_{};
+
+                /** \brief Indices of path states rejected by thresholding or center deduplication. */
+                std::vector<std::size_t> rejectedCurvatureSubdomainStateIndices_{};
 
                 /** \brief The requested fraction of samples generated in curvature subdomains. */
                 double curvatureSamplingRatio_{0.5};

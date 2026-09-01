@@ -6,8 +6,9 @@
             "defaultCAEITstar",
             "defaultRRTstar"
         ],
-        "context": "defaultRandomRectangles2D", 
-        "numRuns": 100,
+        "context": "defaultRandomRectangles2D",
+
+        "numRuns": 50,
         "logFrequency": 10000,
         "loadDefaultContextConfig": true,
         "loadDefaultObjectiveConfig": true,
@@ -80,7 +81,8 @@
     },
     "context": {
         "defaultRandomRectangles2D": {
-            "numObstacles": 20
+            "numObstacles": 20,
+            "maxTime": 2.0
         },
         "TwoRoomsTable": {
             "type": "OpenRaveSE3",

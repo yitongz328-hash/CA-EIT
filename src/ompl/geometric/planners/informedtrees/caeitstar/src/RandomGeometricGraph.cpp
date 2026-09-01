@@ -36,6 +36,7 @@
 
 #include "ompl/geometric/planners/informedtrees/caeitstar/RandomGeometricGraph.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include <boost/math/constants/constants.hpp>
@@ -779,6 +780,17 @@ namespace ompl
                 return curvatureSubdomainRadiusRatio_;
             }
 
+            const std::vector<std::size_t> &RandomGeometricGraph::getCurvatureSubdomainStateIndices() const noexcept
+            {
+                return curvatureSubdomainStateIndices_;
+            }
+
+            const std::vector<std::size_t> &
+            RandomGeometricGraph::getRejectedCurvatureSubdomainStateIndices() const noexcept
+            {
+                return rejectedCurvatureSubdomainStateIndices_;
+            }
+
             void RandomGeometricGraph::updateCurvatureSubdomains(
                 const std::vector<const ompl::base::State *> &states, const std::vector<double> &curvatures)
             {
@@ -793,17 +805,56 @@ namespace ompl
                     return;
                 }
 
-                double curvatureSum = 0.0;
+                struct Candidate
+                {
+                    std::size_t index;
+                    double curvature;
+                };
+
+                std::vector<Candidate> candidates;
+                candidates.reserve(states.size() - 2u);
+                rejectedCurvatureSubdomainStateIndices_.reserve(states.size() - 2u);
                 for (std::size_t index = 1u; index + 1u < states.size(); ++index)
                 {
-                    if (curvatures[index] > 1e-9)
+                    if (std::isfinite(curvatures[index]) &&
+                        curvatures[index] >= getCurvatureSubdomainThreshold())
                     {
-                        auto center = std::make_shared<State>(spaceInfo_, objective_);
-                        space_->copyState(center->raw(), states[index]);
-                        curvatureSubdomainCenters_.emplace_back(center);
-                        curvatureSum += curvatures[index];
-                        cumulativeCurvatureWeights_.emplace_back(curvatureSum);
+                        candidates.push_back({index, curvatures[index]});
                     }
+                    else
+                    {
+                        rejectedCurvatureSubdomainStateIndices_.push_back(index);
+                    }
+                }
+
+                std::sort(candidates.begin(), candidates.end(), [](const Candidate &lhs, const Candidate &rhs) {
+                    return lhs.curvature > rhs.curvature ||
+                           (lhs.curvature == rhs.curvature && lhs.index < rhs.index);
+                });
+
+                const auto minimumCenterDistance = getCurvatureSubdomainCenterSeparationFactor() *
+                                                   curvatureSubdomainRadiusRatio_ * space_->getMaximumExtent();
+                double curvatureSum = 0.0;
+                for (const auto &candidate : candidates)
+                {
+                    const bool overlapsRetainedCenter =
+                        std::any_of(curvatureSubdomainCenters_.begin(), curvatureSubdomainCenters_.end(),
+                                    [&](const std::shared_ptr<State> &center) {
+                                        return space_->distance(states[candidate.index], center->raw()) <
+                                               minimumCenterDistance;
+                                    });
+                    if (overlapsRetainedCenter)
+                    {
+                        rejectedCurvatureSubdomainStateIndices_.push_back(candidate.index);
+                        continue;
+                    }
+
+                    auto center = std::make_shared<State>(spaceInfo_, objective_);
+                    space_->copyState(center->raw(), states[candidate.index]);
+                    curvatureSubdomainCenters_.emplace_back(std::move(center));
+                    curvatureSubdomainStateIndices_.push_back(candidate.index);
+                    curvatureSum += candidate.curvature;
+                    cumulativeCurvatureWeights_.push_back(curvatureSum);
                 }
 
                 if (curvatureSum > 0.0)
@@ -820,6 +871,8 @@ namespace ompl
             {
                 curvatureSubdomainCenters_.clear();
                 cumulativeCurvatureWeights_.clear();
+                curvatureSubdomainStateIndices_.clear();
+                rejectedCurvatureSubdomainStateIndices_.clear();
             }
 
             std::size_t RandomGeometricGraph::sampleCurvatureSubdomainIndex()

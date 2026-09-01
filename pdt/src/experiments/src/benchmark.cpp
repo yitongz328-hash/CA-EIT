@@ -37,6 +37,7 @@
 
 #include <functional>
 #include <future>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <thread>
@@ -46,6 +47,9 @@
 #include <experimental/filesystem>
 
 #include <ompl/base/PlannerTerminationCondition.h>
+#ifdef PDT_EXTRA_EITSTAR_PR
+#include <ompl/geometric/planners/informedtrees/CAEITstar.h>
+#endif  // PDT_EXTRA_EITSTAR_PR
 #include <ompl/geometric/planners/rrt/RRTConnect.h>
 #include <ompl/util/Console.h>
 
@@ -270,18 +274,38 @@ int main(const int argc, const char **argv) {
                            fs::absolute(experimentDirectory).string());
 
   std::vector<std::string> resultPaths;
+  std::vector<std::string> initialPathCurvatureResultPaths;
 
   // Preallocate the paths of the files we are about to create
   for (auto i = 0u; i < numQueries; ++i) {
     const fs::path path =
         (fs::absolute(experimentDirectory) / ("raw/results_" + std::to_string(i) + ".csv"s));
     resultPaths.push_back(path.string());
+
+    const fs::path curvaturePath = fs::absolute(experimentDirectory) /
+                                   ("raw/initial_path_curvatures_" + std::to_string(i) + ".csv"s);
+    initialPathCurvatureResultPaths.push_back(curvaturePath.string());
   }
 
   // Add the result path to the experiment.
   config->add<std::vector<std::string>>("experiment/results", resultPaths);
+  config->add<std::vector<std::string>>("experiment/initialPathCurvatureResults",
+                                       initialPathCurvatureResultPaths);
   config->add<std::string>("experiment/experimentDirectory",
                            fs::absolute(experimentDirectory).string());
+
+  // Initialize one long-format curvature log per query. Each row represents one vertex of the
+  // first exact solution path of a CA-EIT* run.
+  for (const auto &curvatureResultPath : initialPathCurvatureResultPaths) {
+    const fs::path path(curvatureResultPath);
+    fs::create_directories(path.parent_path());
+    std::ofstream stream(path, std::ios::out | std::ios::trunc);
+    if (!stream) {
+      throw std::runtime_error("Unable to create initial path curvature log '" +
+                               path.string() + "'.");
+    }
+    stream << "planner,run,query,vertex_index,curvature\n";
+  }
 
   // Compute the total number of runs.
   const auto totalNumberOfRuns =
@@ -422,6 +446,26 @@ int main(const int argc, const char **argv) {
                                   ompl::base::Cost(context->getObjective()->infiniteCost()));
           }
         }
+
+#ifdef PDT_EXTRA_EITSTAR_PR
+        // Save every vertex curvature from CA-EIT*'s first exact solution. The planner retains
+        // this first path separately because its regular curvature data is replaced whenever a
+        // better solution is found.
+        if (plannerType == pdt::common::PLANNER_TYPE::CAEITSTAR && problem->hasExactSolution()) {
+          const auto &curvatures =
+              planner->as<ompl::geometric::CAEITstar>()->getInitialPathCurvatures();
+          std::ofstream stream(initialPathCurvatureResultPaths[j], std::ios::out | std::ios::app);
+          if (!stream) {
+            throw std::runtime_error("Unable to append to initial path curvature log '" +
+                                     initialPathCurvatureResultPaths[j] + "'.");
+          }
+          stream << std::setprecision(21);
+          for (std::size_t vertexIndex = 0u; vertexIndex < curvatures.size(); ++vertexIndex) {
+            stream << plannerName << ',' << i << ',' << j << ',' << vertexIndex << ','
+                   << curvatures[vertexIndex] << '\n';
+          }
+        }
+#endif  // PDT_EXTRA_EITSTAR_PR
 
         // Add this run to the log and report it to the console.
         results.addResult(planner->getName(), logger);

@@ -2686,26 +2686,48 @@ void InteractiveVisualizer::drawCAEITstarSpecificVisualizations(const std::size_
   auto caeitstarData =
       std::dynamic_pointer_cast<const CAEITstarData>(getPlannerSpecificData(iteration));
   if (bounds_.low.size() == 2u) {
-    // Draw the circular boundaries used by curvature subdomain sampling.
     const auto subdomainRadius = static_cast<float>(caeitstarData->getCurvatureSubdomainRadius());
     constexpr std::size_t numCircleSegments = 96u;
-    for (const auto& coordinates : caeitstarData->getCurvatureSubdomainCenters()) {
+    const auto drawSubdomain = [&](const std::vector<double>& coordinates, const float* color,
+                                   const bool dashed) {
       if (coordinates.size() < 2u || !(subdomainRadius > 0.0f)) {
-        continue;
+        return;
       }
 
       const Eigen::Vector2f center(static_cast<float>(coordinates[0u]),
                                    static_cast<float>(coordinates[1u]));
-      std::vector<Eigen::Vector2f> circle;
-      circle.reserve(numCircleSegments + 1u);
-      for (std::size_t segment = 0u; segment <= numCircleSegments; ++segment) {
+      const auto pointAt = [&](const std::size_t segment) {
         const auto angle = static_cast<float>(2.0 * M_PI * static_cast<double>(segment) /
                                               static_cast<double>(numCircleSegments));
-        circle.emplace_back(center[0u] + subdomainRadius * std::cos(angle),
-                            center[1u] + subdomainRadius * std::sin(angle));
+        return Eigen::Vector2f(center[0u] + subdomainRadius * std::cos(angle),
+                               center[1u] + subdomainRadius * std::sin(angle));
+      };
+
+      if (dashed) {
+        std::vector<Eigen::Vector2f> segments;
+        segments.reserve(numCircleSegments);
+        for (std::size_t segment = 0u; segment < numCircleSegments; segment += 2u) {
+          segments.push_back(pointAt(segment));
+          segments.push_back(pointAt(segment + 1u));
+        }
+        drawLines(segments, 2.0f, color, 0.85f);
+      } else {
+        std::vector<Eigen::Vector2f> circle;
+        circle.reserve(numCircleSegments + 1u);
+        for (std::size_t segment = 0u; segment <= numCircleSegments; ++segment) {
+          circle.push_back(pointAt(segment));
+        }
+        drawPath(circle, 2.5f, color, 0.8f);
       }
-      drawPath(circle, 2.5f, yellow, 0.8f);
-      drawPoint(center, yellow, 5.0f);
+      drawPoint(center, color, dashed ? 4.0f : 5.0f);
+    };
+
+    // Active sampling subdomains are solid yellow; excluded candidates are dashed red.
+    for (const auto& coordinates : caeitstarData->getCurvatureSubdomainCenters()) {
+      drawSubdomain(coordinates, yellow, false);
+    }
+    for (const auto& coordinates : caeitstarData->getRejectedCurvatureSubdomainCenters()) {
+      drawSubdomain(coordinates, red, true);
     }
 
     // Get the forward queue.

@@ -9,7 +9,7 @@
             },
             "options": {
                 "batchSize": 100,
-                "curvatureSamplingRatio": 0.5,
+                "curvatureSamplingRatio": 0.50,
                 "curvatureSubdomainRadiusRatio": 0.05,
                 "radiusFactor": 1.001,
                 "repairFactor": 1.2,

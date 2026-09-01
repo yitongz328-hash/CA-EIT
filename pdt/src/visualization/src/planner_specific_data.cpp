@@ -444,6 +444,10 @@ std::vector<std::vector<double>> CAEITstarData::getCurvatureSubdomainCenters() c
   return curvatureSubdomainCenters_;
 }
 
+std::vector<std::vector<double>> CAEITstarData::getRejectedCurvatureSubdomainCenters() const {
+  return rejectedCurvatureSubdomainCenters_;
+}
+
 double CAEITstarData::getCurvatureSubdomainRadius() const {
   return curvatureSubdomainRadius_;
 }
@@ -472,14 +476,21 @@ void CAEITstarData::setNextReverseEdge(const ompl::geometric::caeitstar::Edge& e
 }
 
 void CAEITstarData::setCurvatureSubdomains(
-    const std::vector<const ompl::base::State*>& centers, const double radius) {
-  curvatureSubdomainCenters_.clear();
-  curvatureSubdomainCenters_.reserve(centers.size());
-  for (const auto* center : centers) {
-    std::vector<double> coordinates;
-    spaceInfo_->getStateSpace()->copyToReals(coordinates, center);
-    curvatureSubdomainCenters_.emplace_back(std::move(coordinates));
-  }
+    const std::vector<const ompl::base::State*>& centers,
+    const std::vector<const ompl::base::State*>& rejectedCenters, const double radius) {
+  const auto copyCoordinates = [&](const std::vector<const ompl::base::State*>& source,
+                                   std::vector<std::vector<double>>& destination) {
+    destination.clear();
+    destination.reserve(source.size());
+    for (const auto* center : source) {
+      std::vector<double> coordinates;
+      spaceInfo_->getStateSpace()->copyToReals(coordinates, center);
+      destination.emplace_back(std::move(coordinates));
+    }
+  };
+
+  copyCoordinates(centers, curvatureSubdomainCenters_);
+  copyCoordinates(rejectedCenters, rejectedCurvatureSubdomainCenters_);
   curvatureSubdomainRadius_ = radius;
 }
 

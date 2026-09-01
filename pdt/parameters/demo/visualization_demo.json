@@ -2,9 +2,7 @@
     "experiment": {
         "executable": "visualization",
         "planner": "defaultCAEITstar",
-        "context": "RandomRectangles2D",
-        "seed": 240822352,
-
+        "context": "defaultRandomRectangles2D",
 
         "useOnlyThisConfig": false
 

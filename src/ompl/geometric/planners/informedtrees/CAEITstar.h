@@ -172,8 +172,14 @@ namespace ompl
             /** \brief Returns the discrete curvatures of the vertices on the most recent solution path. */
             const std::vector<double> &getPathCurvatures() const;
 
+            /** \brief Returns the discrete curvatures of the vertices on the first exact solution path. */
+            const std::vector<double> &getInitialPathCurvatures() const;
+
             /** \brief Returns the centers of the active curvature sampling subdomains. */
             std::vector<const ompl::base::State *> getCurvatureSubdomainCenters() const;
+
+            /** \brief Returns path vertices excluded from curvature subdomain sampling. */
+            std::vector<const ompl::base::State *> getRejectedCurvatureSubdomainCenters() const;
 
             /** \brief Returns the radius of the active curvature sampling subdomains. */
             double getCurvatureSubdomainRadius() const;
@@ -401,6 +407,9 @@ namespace ompl
 
             /** \brief The discrete curvature at every vertex of curvaturePath_. */
             std::vector<double> pathCurvatures_{};
+
+            /** \brief The discrete curvatures of the first exact solution path. */
+            std::vector<double> initialPathCurvatures_{};
 
             /** \brief The current suboptimality factor of the forward search. */
             double suboptimalityFactor_{std::numeric_limits<double>::infinity()};

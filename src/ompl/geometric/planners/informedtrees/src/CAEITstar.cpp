@@ -241,6 +241,7 @@ namespace ompl
             graph_.clear();
             curvaturePath_.reset();
             pathCurvatures_.clear();
+            initialPathCurvatures_.clear();
 
             // Reset the solution costs. Cannot use infiniteCost() before resetting the objective because the objective
             // of a new problem definition objective might define that differently than the old.
@@ -271,6 +272,7 @@ namespace ompl
                 graph_.clearQuery();
                 curvaturePath_.reset();
                 pathCurvatures_.clear();
+                initialPathCurvatures_.clear();
                 solutionCost_ = objective_->infiniteCost();
                 reverseCost_ = objective_->infiniteCost();
                 approximateSolutionCost_ = objective_->infiniteCost();
@@ -313,6 +315,11 @@ namespace ompl
             return pathCurvatures_;
         }
 
+        const std::vector<double> &CAEITstar::getInitialPathCurvatures() const
+        {
+            return initialPathCurvatures_;
+        }
+
         std::vector<const ompl::base::State *> CAEITstar::getCurvatureSubdomainCenters() const
         {
             std::vector<const ompl::base::State *> centers;
@@ -321,12 +328,28 @@ namespace ompl
                 return centers;
             }
 
-            for (std::size_t index = 1u; index + 1u < curvaturePath_->getStateCount(); ++index)
+            const auto &indices = graph_.getCurvatureSubdomainStateIndices();
+            centers.reserve(indices.size());
+            for (const auto index : indices)
             {
-                if (pathCurvatures_[index] > 1e-9)
-                {
-                    centers.emplace_back(curvaturePath_->getState(index));
-                }
+                centers.push_back(curvaturePath_->getState(index));
+            }
+            return centers;
+        }
+
+        std::vector<const ompl::base::State *> CAEITstar::getRejectedCurvatureSubdomainCenters() const
+        {
+            std::vector<const ompl::base::State *> centers;
+            if (!curvaturePath_)
+            {
+                return centers;
+            }
+
+            const auto &indices = graph_.getRejectedCurvatureSubdomainStateIndices();
+            centers.reserve(indices.size());
+            for (const auto index : indices)
+            {
+                centers.push_back(curvaturePath_->getState(index));
             }
             return centers;
         }
@@ -1157,6 +1180,10 @@ namespace ompl
                 // Construct the solution path and update the curvature at each of its original vertices.
                 const auto path = getPathToState(goal);
                 updatePathCurvatures(*path);
+                if (initialPathCurvatures_.empty())
+                {
+                    initialPathCurvatures_ = pathCurvatures_;
+                }
 
                 // Register this solution with the problem definition.
                 ompl::base::PlannerSolution solution(path);

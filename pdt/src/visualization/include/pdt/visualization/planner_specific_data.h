@@ -364,6 +364,7 @@ class CAEITstarData : public PlannerSpecificData {
   ompl::geometric::caeitstar::Edge getNextForwardEdge() const;
   ompl::geometric::caeitstar::Edge getNextReverseEdge() const;
   std::vector<std::vector<double>> getCurvatureSubdomainCenters() const;
+  std::vector<std::vector<double>> getRejectedCurvatureSubdomainCenters() const;
   double getCurvatureSubdomainRadius() const;
 
   void setReverseTree(const std::vector<ompl::geometric::caeitstar::Edge>& tree);
@@ -371,7 +372,9 @@ class CAEITstarData : public PlannerSpecificData {
   void setReverseQueue(const std::vector<ompl::geometric::caeitstar::Edge>& queue);
   void setNextForwardEdge(const ompl::geometric::caeitstar::Edge& edge);
   void setNextReverseEdge(const ompl::geometric::caeitstar::Edge& edge);
-  void setCurvatureSubdomains(const std::vector<const ompl::base::State*>& centers, double radius);
+  void setCurvatureSubdomains(const std::vector<const ompl::base::State*>& centers,
+                              const std::vector<const ompl::base::State*>& rejectedCenters,
+                              double radius);
 
  private:
   std::vector<ompl::geometric::caeitstar::Edge> reverseTree_{};
@@ -380,6 +383,7 @@ class CAEITstarData : public PlannerSpecificData {
   ompl::geometric::caeitstar::Edge nextForwardEdge_{};
   ompl::geometric::caeitstar::Edge nextReverseEdge_{};
   std::vector<std::vector<double>> curvatureSubdomainCenters_{};
+  std::vector<std::vector<double>> rejectedCurvatureSubdomainCenters_{};
   double curvatureSubdomainRadius_{0.0};
 };
 
